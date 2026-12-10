@@ -24,7 +24,7 @@ public class Teleop extends LinearOpMode {
         intake = new intake(hardwareMap);
         intakeState currentIntakeState = intakeState.STOPPED;
 
-        PinpointDrive drive = new PinpointDrive(hardwareMap, new Pose2d(new Vector2d(-130, -61), Math.toRadians(0)),false);
+        PinpointDrive drive = new PinpointDrive(hardwareMap, new Pose2d(new Vector2d(0, 0), Math.toRadians(0)),true);
         waitForStart();
 
         while(opModeIsActive()) {

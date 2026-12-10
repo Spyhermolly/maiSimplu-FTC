@@ -10,7 +10,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 
 @Config
 @TeleOp(name = "Servo Tuning")
-public class ServoTunning extends LinearOpMode {
+public class ServoTuning extends LinearOpMode {
 
     public static double TARGET_POS = 0.5;
 
