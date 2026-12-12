@@ -25,7 +25,7 @@ public class LocalizationTest extends LinearOpMode {
         boolean blockage=false;
         ElapsedTime timer =new ElapsedTime(0);
         boolean extend=false;
-        PinpointDrive drive = new PinpointDrive(hardwareMap, new Pose2d(new Vector2d(-62, 62), Math.toRadians(90)),true);
+        PinpointDrive drive = new PinpointDrive(hardwareMap, new Pose2d(new Vector2d(-40, -64), Math.toRadians(90)),true);
 
         waitForStart();
         while (opModeIsActive()) {
