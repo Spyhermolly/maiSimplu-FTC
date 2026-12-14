@@ -7,21 +7,21 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.PinpointDrive;
-import org.firstinspires.ftc.teamcode.systems.extractor;
-import org.firstinspires.ftc.teamcode.systems.intake;
+import org.firstinspires.ftc.teamcode.systems.Extractor;
+import org.firstinspires.ftc.teamcode.systems.Intake;
 
 @TeleOp(name = "Teleop", group = "teleop")
 public class Teleop extends LinearOpMode {
 
-    private intake intake;
-    private extractor extractor;
+    private Intake intake;
+    private Extractor extractor;
     public enum intakeState {STOPPED, PULL, PUSH}
     public boolean toggledExtractor = false;
 
     @Override
     public void runOpMode() throws InterruptedException {
-        extractor = new extractor(hardwareMap);
-        intake = new intake(hardwareMap);
+        extractor = new Extractor(hardwareMap);
+        intake = new Intake(hardwareMap);
         intakeState currentIntakeState = intakeState.STOPPED;
 
         PinpointDrive drive = new PinpointDrive(hardwareMap, new Pose2d(new Vector2d(0, 0), Math.toRadians(0)),true);
@@ -42,10 +42,10 @@ public class Teleop extends LinearOpMode {
 
             switch (currentIntakeState){
                 case PUSH:
-                    intake.turnOn(gamepad1.right_trigger);
+                    intake.setDirection(gamepad1.right_trigger);
                     break;
                 case PULL:
-                    intake.turnOn(-gamepad1.left_trigger);
+                    intake.setDirection(-gamepad1.left_trigger);
                     break;
                 case STOPPED:
                     intake.turnOff();

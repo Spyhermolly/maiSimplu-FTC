@@ -9,13 +9,10 @@ import org.firstinspires.ftc.teamcode.PinpointDrive;
 @Autonomous(name = "auto_test")
 public class autoTest extends BaseAuto {
 
-    private PinpointDrive drive;
-
     @Override
     protected void onInit() {
         drive = new PinpointDrive(hardwareMap, new Pose2d(-40, -64, Math.toRadians(90)) , true);
     }
-
 
 
     @Override
