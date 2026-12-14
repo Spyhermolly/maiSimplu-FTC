@@ -97,10 +97,12 @@ public class TeleopMelvin extends LinearOpMode {
         // TODO LUNI: opreste motoarele de intake, transfer, lift, shooter
     }
 
-    public static final class Edge {
+    public static final class Edge
+    {
         private boolean prev = false;
 
-        public boolean rising(boolean now) {
+        public boolean rising(boolean now)
+        {
             boolean r = now && !prev;
             prev = now;
             return r;

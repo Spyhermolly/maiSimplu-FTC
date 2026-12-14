@@ -5,9 +5,9 @@ import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.Vector2d;
 
 public final class Drawing {
-    public static final double EXTRACTOR_EXTRA_LENGHT = 2; // lungime adaugata cand extractorul e pornit
-    public static final double ROBOT_LENGTH = 8; // lungime fata-spate/2
-    public static final double ROBOT_WIDTH = 8; // latime stanga-dreapta/2
+    public static final double EXTRACTOR_EXTRA_LENGHT = 2.5; // lungime adaugata cand extractorul e pornit
+    public static final double ROBOT_LENGTH = 8.47; // lungime fata-spate/2
+    public static final double ROBOT_WIDTH = 7.48; // latime stanga-dreapta/2
     public static final double ROBOT_AVEARAGE_RADIUS = (ROBOT_LENGTH+ROBOT_WIDTH)/2;
 
 

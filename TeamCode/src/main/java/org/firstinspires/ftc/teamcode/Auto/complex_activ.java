@@ -28,7 +28,7 @@ public class complex_activ extends BaseAuto {
 
         Actions.runBlocking(
                 drive.actionBuilder(drive.pose)
-                        .strafeToLinearHeading(FieldPoint.SCORARE_OPUS.toTeamPose(isTeamRed).position, FieldPoint.SCORARE_OPUS.toTeamPose(isTeamRed).heading.toDouble())
+                        .strafeToLinearHeading(FieldPoint.SCORARE_OPUS.toTeamPose(isTeamRed).position, FieldPoint.SCORARE_OPUS.toTeamPose(isTeamRed).heading.toDouble(), slow_vel)
                         .build()
         );
 
@@ -41,11 +41,18 @@ public class complex_activ extends BaseAuto {
         shooter.stop_shooter();
 
         // luam polenul din floarea opusa
-        intake.turnOn();
-        extractor.turnOn();
         Actions.runBlocking(
                 drive.actionBuilder(drive.pose)
-                        .strafeToLinearHeading(FieldPoint.FLOWER_OPUS.toTeamPose(isTeamRed).position, FieldPoint.FLOWER_OPUS.toTeamPose(isTeamRed).heading.toDouble())
+                        .strafeToLinearHeading(FieldPoint.PREGATIRE_FLOWER_OPUS.toTeamPose(isTeamRed).position, FieldPoint.PREGATIRE_FLOWER_NORMAL.toTeamPose(isTeamRed).heading.toDouble(), slow_vel)
+                        .build()
+        );
+
+        intake.turnOn();
+        extractor.turnOn();
+
+        Actions.runBlocking(
+                drive.actionBuilder(drive.pose)
+                        .strafeToLinearHeading(FieldPoint.FLOWER_OPUS.toTeamPose(isTeamRed).position, FieldPoint.FLOWER_OPUS.toTeamPose(isTeamRed).heading.toDouble(), slow_vel)
                         .build()
         );
 
@@ -55,7 +62,7 @@ public class complex_activ extends BaseAuto {
         // ne ducem inapoi in pozitia de tras
         Actions.runBlocking(
                 drive.actionBuilder(drive.pose)
-                        .strafeToLinearHeading(FieldPoint.SCORARE_OPUS.toTeamPose(isTeamRed).position, FieldPoint.SCORARE_OPUS.toTeamPose(isTeamRed).heading.toDouble())
+                        .strafeToLinearHeading(FieldPoint.SCORARE_OPUS.toTeamPose(isTeamRed).position, FieldPoint.SCORARE_OPUS.toTeamPose(isTeamRed).heading.toDouble(), slow_vel)
                         .build()
         );
 
@@ -67,8 +74,15 @@ public class complex_activ extends BaseAuto {
         shooter.stop_shooter();
 
         // luam polenul din floarea 2
+        Actions.runBlocking(
+                drive.actionBuilder(drive.pose)
+                        .strafeToLinearHeading(FieldPoint.PREGATIRE_FLOWER_NORMAL.toTeamPose(isTeamRed).position, FieldPoint.PREGATIRE_FLOWER_NORMAL.toTeamPose(isTeamRed).heading.toDouble())
+                        .build()
+        );
+
         extractor.turnOn();
         intake.turnOn();
+
         Actions.runBlocking(
                 drive.actionBuilder(drive.pose)
                         .strafeToLinearHeading(FieldPoint.FLOWER_NORMAL.toTeamPose(isTeamRed).position, FieldPoint.FLOWER_NORMAL.toTeamPose(isTeamRed).heading.toDouble())
@@ -95,19 +109,26 @@ public class complex_activ extends BaseAuto {
         intake.turnOn();
         Actions.runBlocking(
                 drive.actionBuilder(drive.pose)
-                        .strafeToLinearHeading(FieldPoint.GRADINA.toTeamPose(isTeamRed).position, FieldPoint.GRADINA.toTeamPose(isTeamRed).heading.toDouble())
+                        .turnTo(FieldPoint.GRADINA.toTeamPose(isTeamRed).heading.toDouble())
                         .build()
         );
-        sleep(500);
+
+        intake.turnOn();
+        Actions.runBlocking(
+                drive.actionBuilder(drive.pose)
+                        .strafeToLinearHeading(FieldPoint.TERMINAT_GRADINA.toTeamPose(isTeamRed).position, FieldPoint.TERMINAT_GRADINA.toTeamPose(isTeamRed).heading.toDouble(), slow_vel)
+                        .build()
+        );
+        sleep(1500);
         intake.turnOff();
+
 
         // ne ducem sa scoram
         Actions.runBlocking(
                 drive.actionBuilder(drive.pose)
-                        .strafeToLinearHeading(FieldPoint.SCORARE_NORMAL.toTeamPose(isTeamRed).position, FieldPoint.SCORARE_NORMAL.toTeamPose(isTeamRed).heading.toDouble())
+                        .strafeToLinearHeading(FieldPoint.SCORARE_NORMAL.toTeamPose(isTeamRed).position, FieldPoint.SCORARE_NORMAL.toTeamPose(isTeamRed).heading.toDouble(), slow_vel)
                         .build()
         );
-        extractor.turnOff();
 
         // folosim shooterul
         shooter.spinUp();
@@ -117,7 +138,7 @@ public class complex_activ extends BaseAuto {
         // parcam la pozitia de parcare
         Actions.runBlocking(
                 drive.actionBuilder(drive.pose)
-                        .splineTo(parkPoint.toTeamPose(isTeamRed).position, parkPoint.toTeamPose(isTeamRed).heading.toDouble())
+                        .splineTo(parkPoint.toTeamPose(isTeamRed).position, parkPoint.toTeamPose(isTeamRed).heading.toDouble(), slow_vel)
                         .build()
         );
     }

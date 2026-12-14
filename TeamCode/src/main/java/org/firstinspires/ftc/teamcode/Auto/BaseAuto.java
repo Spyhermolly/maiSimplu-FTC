@@ -1,6 +1,10 @@
 package org.firstinspires.ftc.teamcode.Auto;
+import com.acmerobotics.roadrunner.AngularVelConstraint;
+import com.acmerobotics.roadrunner.MinVelConstraint;
 import com.acmerobotics.roadrunner.Pose2d;
+import com.acmerobotics.roadrunner.TranslationalVelConstraint;
 import com.acmerobotics.roadrunner.Vector2d;
+import com.acmerobotics.roadrunner.VelConstraint;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.PinpointDrive;
@@ -9,6 +13,7 @@ import org.firstinspires.ftc.teamcode.systems.Intake;
 import org.firstinspires.ftc.teamcode.systems.Shooter;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 
@@ -25,6 +30,11 @@ public abstract class BaseAuto extends LinearOpMode {
 
     FieldPoint startPoint = FieldPoint.START_NORMAL1; // selected starting point
     FieldPoint parkPoint = FieldPoint.PARCARE_CENTRU; // selected park point
+
+    protected VelConstraint slow_vel = new MinVelConstraint(Arrays.asList(
+            new TranslationalVelConstraint(25),
+            new AngularVelConstraint(Math.PI)
+    ));
 
     @Override
     public final void runOpMode() {
@@ -129,7 +139,6 @@ public abstract class BaseAuto extends LinearOpMode {
         }
 
         startPoint = validStartingPoints.get(index);
-        drive.pose = startPoint.toTeamPose(isTeamRed);
 
         telemetry.addData("Pozitia de start selectata: ", startPoint.name());
         telemetry.update();

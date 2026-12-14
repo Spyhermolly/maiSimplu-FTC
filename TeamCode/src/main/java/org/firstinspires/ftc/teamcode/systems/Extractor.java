@@ -7,8 +7,8 @@ public class Extractor {
 
     Servo extractor_servo;
 
-    double activat = 0.93;
-    double ridicat = 0.39;
+    double activat = 1.00;
+    double ridicat = 0.50;
 
     public Extractor(HardwareMap hw){
         extractor_servo = hw.get(Servo.class, "floare");

@@ -30,7 +30,7 @@ public class complex_pasiv extends BaseAuto {
         Actions.runBlocking(
                 drive.actionBuilder(drive.pose)
                         // ne ducem la pozitia de tras
-                        .strafeToLinearHeading(FieldPoint.SCORARE_NORMAL.toTeamPose(isTeamRed).position, FieldPoint.SCORARE_NORMAL.toTeamPose(isTeamRed).heading.toDouble())
+                        .strafeToLinearHeading(FieldPoint.SCORARE_NORMAL.toTeamPose(isTeamRed).position, FieldPoint.SCORARE_NORMAL.toTeamPose(isTeamRed).heading.toDouble(), slow_vel)
                         .build()
         );
         // folosim shooterul
@@ -41,7 +41,7 @@ public class complex_pasiv extends BaseAuto {
         // parcam la pozitia de parcare si lasam aliatul sa termine tipurile
         Actions.runBlocking(
                 drive.actionBuilder(drive.pose)
-                        .strafeToLinearHeading(parkPoint.toTeamPose(isTeamRed).position, parkPoint.toTeamPose(isTeamRed).heading.toDouble())
+                        .strafeToLinearHeading(parkPoint.toTeamPose(isTeamRed).position, parkPoint.toTeamPose(isTeamRed).heading.toDouble(), slow_vel)
                         .build()
         );
     }

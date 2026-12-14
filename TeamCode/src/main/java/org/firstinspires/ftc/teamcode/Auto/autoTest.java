@@ -1,36 +1,110 @@
 package org.firstinspires.ftc.teamcode.Auto;
 
-import com.acmerobotics.roadrunner.Pose2d;
-import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+
 import org.firstinspires.ftc.teamcode.PinpointDrive;
 
-@Autonomous(name = "auto_test")
+@Autonomous(name = "autoTest")
 public class autoTest extends BaseAuto {
 
     @Override
-    protected void onInit() {
-        drive = new PinpointDrive(hardwareMap, new Pose2d(-40, -64, Math.toRadians(90)) , true);
+    protected void onInit(){
+
+        chooseAllianceColor();
+
+        validStartingPoints.add(FieldPoint.START_NORMAL1);
+        validStartingPoints.add(FieldPoint.START_NORMAL2);
+        chooseStartingPose();
+
+        chooseParkingPose();
+
+        drive = new PinpointDrive(hardwareMap, startPoint.toTeamPose(isTeamRed), true);
+
     }
 
-
     @Override
-    protected void onRun() {
+    protected void onRun(){
 
-
+        // primul tip
         Actions.runBlocking(
-                drive.actionBuilder(new Pose2d(drive.pose.position.x, drive.pose.position.y, drive.pose.heading.toDouble()))
-
-                        .splineTo(new Vector2d(0, -36), Math.toRadians(0))
-
-                        //.strafeToLinearHeading(new Vector2d(-40,40), Math.toRadians(90))
-                        //.strafeToLinearHeading(new Vector2d(0,40), Math.toRadians(90))
-                        //.strafeToLinearHeading(new Vector2d(0,-36), Math.toRadians(90))
-                        //.strafeToLinearHeading(new Vector2d(-56,-24), Math.toRadians(90))
-
+                drive.actionBuilder(drive.pose)
+                        // ne ducem la pozitia de tras
+                        .strafeToLinearHeading(FieldPoint.SCORARE_NORMAL.toTeamPose(isTeamRed).position, FieldPoint.SCORARE_NORMAL.toTeamPose(isTeamRed).heading.toDouble())
                         .build()
         );
-        sleep(30000);
+        // folosim shooterul
+        shooter.spinUp();
+        sleep(1500);
+        shooter.stop_shooter();
+
+        intake.turnOn();
+
+        // luam polenul din gradina
+        Actions.runBlocking(
+                drive.actionBuilder(drive.pose)
+                        .turnTo(FieldPoint.PREGATIRE_GRADINA.toTeamPose(isTeamRed).heading)
+                        .build()
+        );
+        sleep(1000);
+        intake.turnOff();
+
+        /*
+        intake.turnOn();
+        Actions.runBlocking(
+                drive.actionBuilder(drive.pose)
+                        .strafeToLinearHeading(FieldPoint.GRADINA.toTeamPose(isTeamRed).position, FieldPoint.GRADINA.toTeamPose(isTeamRed).heading.toDouble())
+                        .build()
+        );
+        sleep(500);
+        intake.turnOff();
+        */
+
+        /*
+
+        // ne ducem sa tragem polenul pe partea opusa a hiveului
+        Actions.runBlocking(
+                drive.actionBuilder(drive.pose)
+                        .strafeToLinearHeading(FieldPoint.SCORARE_OPUS.toTeamPose(isTeamRed).position, FieldPoint.SCORARE_OPUS.toTeamPose(isTeamRed).heading.toDouble())
+                        .build()
+        );
+
+        // folosim shooterul
+        shooter.spinUp();
+        sleep(1500);
+        shooter.stop_shooter();
+
+        // luam polenul din floarea opusa
+        intake.turnOn();
+        extractor.turnOn();
+        Actions.runBlocking(
+                drive.actionBuilder(drive.pose)
+                        .strafeToLinearHeading(FieldPoint.FLOWER_OPUS.toTeamPose(isTeamRed).position, FieldPoint.FLOWER_OPUS.toTeamPose(isTeamRed).heading.toDouble())
+                        .build()
+        );
+        sleep(1000);
+        intake.turnOff();
+
+        // ne ducem in pozitia de scorare opusa
+        Actions.runBlocking(
+                drive.actionBuilder(drive.pose)
+                        .strafeToLinearHeading(FieldPoint.SCORARE_OPUS.toTeamPose(isTeamRed).position, FieldPoint.SCORARE_OPUS.toTeamPose(isTeamRed).heading.toDouble())
+                        .build()
+        );
+
+        extractor.turnOff();
+        // folosim shooterul
+        shooter.spinUp();
+        sleep(1500);
+        shooter.stop_shooter();
+
+        // parcam la pozitia de parcare
+        Actions.runBlocking(
+                drive.actionBuilder(drive.pose)
+                        .splineTo(parkPoint.toTeamPose(isTeamRed).position, parkPoint.toTeamPose(isTeamRed).heading.toDouble())
+                        .build()
+        );
+
+         */
     }
 }
