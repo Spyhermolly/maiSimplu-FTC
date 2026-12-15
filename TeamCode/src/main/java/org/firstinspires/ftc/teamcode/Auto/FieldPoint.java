@@ -35,7 +35,10 @@ public enum FieldPoint {
 
     // ------- POZITII SCORARE ------
     SCORARE_NORMAL("SCOR", -24.0-ROBOT_WIDTH, -72.0+ROBOT_LENGTH, 65.0), // TODO: De luat pozitia corecta
+    PREGATIRE_SCORARE_NORMAL("SCOR", -48.0, -24.0, 0.0),
+
     SCORARE_OPUS("SCOR", -24.0, 48.0+ROBOT_LENGTH, -65.0), // TODO: De luat pozitia corecta
+    PREGATIRE_SCORARE_OPUS("SCOR", -48.0, 24.0, 0.0),
 
     // ------- POZITII FLOWER ------
     FLOWER_NORMAL("FLOWER", -72.0+ROBOT_LENGTH+EXTRACTOR_EXTRA_LENGHT, -24.0, 180.0),

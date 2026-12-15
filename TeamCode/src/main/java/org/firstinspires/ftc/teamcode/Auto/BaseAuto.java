@@ -1,15 +1,19 @@
 package org.firstinspires.ftc.teamcode.Auto;
+import com.acmerobotics.roadrunner.PoseVelocity2d;
+import com.acmerobotics.roadrunner.Vector2d;
+import com.acmerobotics.roadrunner.ftc.Actions;
 import com.acmerobotics.roadrunner.AngularVelConstraint;
 import com.acmerobotics.roadrunner.MinVelConstraint;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.TranslationalVelConstraint;
-import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.VelConstraint;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.PinpointDrive;
-import org.firstinspires.ftc.teamcode.systems.Extractor;
 import org.firstinspires.ftc.teamcode.systems.Intake;
+import org.firstinspires.ftc.teamcode.systems.IntakeSensor;
+import org.firstinspires.ftc.teamcode.systems.Rampa;
 import org.firstinspires.ftc.teamcode.systems.Shooter;
 
 import java.util.ArrayList;
@@ -19,10 +23,18 @@ import java.util.List;
 
 public abstract class BaseAuto extends LinearOpMode {
 
+    private final int FIRST_SHOOTING_TIME = 850;
+    private final int GARDEN_EXTRACT_TIME = 1000;
+    private final int FLOWER_EXTRACT_TIME = 2000;
+    public final int ALLIANCE_ROBOT_FIRST_TIP_DELAY = 5000;
+    public final int MAX_GARDEN_TRANSFER_RUNTIME = 2000;
+    public final int MAX_FLOWER_TRANSFER_RUNTIME = 2000;
+
     protected PinpointDrive drive;
     protected Intake intake;
-    protected Extractor extractor;
+    protected Rampa rampa;
     protected Shooter shooter;
+    protected IntakeSensor intakeSensor;
 
     protected boolean isTeamRed = true; // var care decide unde pe teren ne situam, in simetric fata de ce echipa; Normalul e rosu
 
@@ -31,16 +43,21 @@ public abstract class BaseAuto extends LinearOpMode {
     FieldPoint startPoint = FieldPoint.START_NORMAL1; // selected starting point
     FieldPoint parkPoint = FieldPoint.PARCARE_CENTRU; // selected park point
 
-    protected VelConstraint slow_vel = new MinVelConstraint(Arrays.asList(
+    protected VelConstraint normal_vel = new MinVelConstraint(Arrays.asList( // viteza normala de mers
             new TranslationalVelConstraint(25),
             new AngularVelConstraint(Math.PI)
+    ));
+    protected VelConstraint slow_vel = new MinVelConstraint(Arrays.asList( // viteza folosita cand vrem sa fim mai precisi
+            new TranslationalVelConstraint(15),
+            new AngularVelConstraint(Math.PI/2)
     ));
 
     @Override
     public final void runOpMode() {
         intake = new Intake(hardwareMap);
-        extractor = new Extractor(hardwareMap);
+        rampa = new Rampa(hardwareMap);
         shooter = new Shooter(hardwareMap);
+        intakeSensor = new IntakeSensor(hardwareMap);
 
         onInit();
 
@@ -55,6 +72,167 @@ public abstract class BaseAuto extends LinearOpMode {
     }
 
     protected abstract void onRun();
+
+    // -------- FUNCTII SPECIALE --------------------
+    protected void executeShootingCycle(){
+        // pregatim shooterul & asteptam
+        shooter.spinUp();
+        while(!shooter.at_speed() && opModeIsActive() && !isStopRequested()){}
+
+        // pornim transferul pt a trage
+        shooter.turnTransferOn();
+        intake.turnOn();
+
+        // asteptam si ne asiguram ca a iesit tot polenul
+        sleep(FIRST_SHOOTING_TIME);
+        while(intakeSensor.ballDetected() && opModeIsActive() && !isStopRequested()){}
+
+        // ne intoarcem la normal
+        shooter.stop_shooter();
+        shooter.turnTransferOff();
+        intake.turnOff();
+    }
+
+    protected void executeNewFeedingCycle(int waiting_time){
+        // pornim intake-ul & transferul(mai intai asigurandu-ne) prima data
+        if(!intakeSensor.ballDetected()) shooter.turnTransferOn();
+        intake.turnOn();
+
+        // asteptam prima bila sa ajunga in ultima pozitie, cu un timer pt siguranta daca nu mai ajungem niciodata la conditie
+        ElapsedTime transferActiveTimer = new ElapsedTime();
+        while(!intakeSensor.ballDetected() && transferActiveTimer.milliseconds() < 2000 && opModeIsActive() && !isStopRequested());
+
+        // oprim transferul
+        shooter.turnTransferOff();
+
+        // asteptam restul timpului pt a colecta restul bilelor
+        sleep(waiting_time);
+
+        // oprim intake-ul ramas
+        intake.turnOff();
+    }
+
+    protected void extractGardenPollen(){
+        moveTo(FieldPoint.PREGATIRE_GRADINA, normal_vel);
+
+        Thread feederThread = new Thread(() -> {
+            try {
+                // pornim intake-ul & transferul(mai intai asigurandu-ne) prima data
+                if (!intakeSensor.ballDetected()) shooter.turnTransferOn();
+                intake.turnOn();
+
+                // asteptam prima bila sa ajunga in ultima pozitie, cu un timer pt siguranta daca nu mai ajungem niciodata la conditie
+                ElapsedTime transferActiveTimer = new ElapsedTime();
+                while (!intakeSensor.ballDetected() && transferActiveTimer.milliseconds() < MAX_GARDEN_TRANSFER_RUNTIME && opModeIsActive() && !isStopRequested()){}
+
+                // oprim transferul
+                shooter.turnTransferOff();
+
+                // asteptam restul timpului pt a colecta restul bilelor
+                Thread.sleep(GARDEN_EXTRACT_TIME);
+            }
+            catch (InterruptedException e){
+                Thread.currentThread().interrupt();
+            }
+            finally {
+                // oprim intake-ul ramas
+                intake.turnOff();
+
+                shooter.turnTransferOff();
+
+            }
+        });
+
+        feederThread.start();
+
+        moveTo(FieldPoint.GRADINA, slow_vel);
+        moveTo(FieldPoint.TERMINAT_GRADINA, slow_vel);
+
+        try {
+            feederThread.join();
+        }
+        catch (InterruptedException e){
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    protected void extractFlowerPollen(FieldPoint flowerPoint){
+        Thread feederThread = new Thread(() -> {
+            try {
+                // pornim intake-ul & transferul(mai intai asigurandu-ne) prima data
+                if(!intakeSensor.ballDetected()) shooter.turnTransferOn();
+                intake.turnOn();
+
+                // asteptam prima bila sa ajunga in ultima pozitie, cu un timer pt siguranta daca nu mai ajungem niciodata la conditie
+                ElapsedTime transferActiveTimer = new ElapsedTime();
+                while(!intakeSensor.ballDetected() && transferActiveTimer.milliseconds() < MAX_FLOWER_TRANSFER_RUNTIME && opModeIsActive() && !isStopRequested());
+
+                // oprim transferul
+                shooter.turnTransferOff();
+
+                // asteptam restul timpului pt a colecta restul bilelor
+                Thread.sleep(FLOWER_EXTRACT_TIME);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            } finally{
+                // oprim intake-ul ramas
+                intake.turnOff();
+
+                shooter.turnTransferOff();
+            }
+        });
+
+        rampa.turnOn();
+        if(flowerPoint == FieldPoint.FLOWER_NORMAL){
+            moveTo(FieldPoint.PREGATIRE_FLOWER_NORMAL, normal_vel);
+            feederThread.start();
+            moveTo(FieldPoint.FLOWER_NORMAL, slow_vel);
+
+        } else if (flowerPoint == FieldPoint.FLOWER_OPUS) {
+            moveTo(FieldPoint.PREGATIRE_FLOWER_OPUS, normal_vel);
+            feederThread.start();
+            moveTo(FieldPoint.FLOWER_OPUS, slow_vel);
+
+        }
+
+        try {
+            feederThread.join();
+        }
+        catch (InterruptedException e){
+            Thread.currentThread().interrupt();
+        }
+
+        // sa nu uitam sa oprim extractorul dupa urmatoarea miscare
+    }
+
+    protected void park(){
+        moveTo(parkPoint, normal_vel);
+    }
+
+    protected void stopAll(){
+        rampa.turnOff();
+        shooter.turnTransferOff();
+        shooter.stop_shooter();
+        intake.turnOff();
+        drive.setDrivePowers(new PoseVelocity2d(new Vector2d(0.0, 0.0), 0.0));
+    }
+
+    protected void moveTo(FieldPoint point){
+        Actions.runBlocking(
+                    drive.actionBuilder(drive.pose)
+                        .strafeToLinearHeading(point.toTeamPose(isTeamRed).position, point.toTeamPose(isTeamRed).heading.toDouble())
+                        .build()
+        );
+    }
+
+    protected void moveTo(FieldPoint point, VelConstraint vel){
+        Actions.runBlocking(
+                    drive.actionBuilder(drive.pose)
+                        .strafeToLinearHeading(point.toTeamPose(isTeamRed).position, point.toTeamPose(isTeamRed).heading.toDouble(), vel)
+                        .build()
+        );
+    }
+
 
     // -------- CONTEXTUL DINAINTEA MECIULUI IN AUTONOMIE ----------
     protected void chooseAllianceColor(){

@@ -76,7 +76,7 @@ public class autoTest extends BaseAuto {
 
         // luam polenul din floarea opusa
         intake.turnOn();
-        extractor.turnOn();
+        rampa.turnOn();
         Actions.runBlocking(
                 drive.actionBuilder(drive.pose)
                         .strafeToLinearHeading(FieldPoint.FLOWER_OPUS.toTeamPose(isTeamRed).position, FieldPoint.FLOWER_OPUS.toTeamPose(isTeamRed).heading.toDouble())
@@ -92,7 +92,7 @@ public class autoTest extends BaseAuto {
                         .build()
         );
 
-        extractor.turnOff();
+        rampa.turnOff();
         // folosim shooterul
         shooter.spinUp();
         sleep(1500);

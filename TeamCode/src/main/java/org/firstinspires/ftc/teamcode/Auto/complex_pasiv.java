@@ -27,22 +27,11 @@ public class complex_pasiv extends BaseAuto {
     protected void onRun(){
 
         // primul tip
-        Actions.runBlocking(
-                drive.actionBuilder(drive.pose)
-                        // ne ducem la pozitia de tras
-                        .strafeToLinearHeading(FieldPoint.SCORARE_NORMAL.toTeamPose(isTeamRed).position, FieldPoint.SCORARE_NORMAL.toTeamPose(isTeamRed).heading.toDouble(), slow_vel)
-                        .build()
-        );
-        // folosim shooterul
-        shooter.spinUp();
-        sleep(1500);
-        shooter.stop_shooter();
+        moveTo(FieldPoint.SCORARE_NORMAL, slow_vel);
+        executeShootingCycle();
 
         // parcam la pozitia de parcare si lasam aliatul sa termine tipurile
-        Actions.runBlocking(
-                drive.actionBuilder(drive.pose)
-                        .strafeToLinearHeading(parkPoint.toTeamPose(isTeamRed).position, parkPoint.toTeamPose(isTeamRed).heading.toDouble(), slow_vel)
-                        .build()
-        );
+        park();
+        stopAll();
     }
 }

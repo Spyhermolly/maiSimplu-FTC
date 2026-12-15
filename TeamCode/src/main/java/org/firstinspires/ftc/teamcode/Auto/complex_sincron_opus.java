@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.Auto;
 
-import com.acmerobotics.roadrunner.ftc.Actions;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.PinpointDrive;
@@ -27,51 +26,22 @@ public class complex_sincron_opus extends BaseAuto {
     protected void onRun(){
 
         // ne ducem la pozitia de scorare
-        Actions.runBlocking(
-                drive.actionBuilder(drive.pose)
-                        .strafeToLinearHeading(FieldPoint.SCORARE_OPUS.toTeamPose(isTeamRed).position, FieldPoint.SCORARE_OPUS.toTeamPose(isTeamRed).heading.toDouble())
-                        .build()
-        );
+        moveTo(FieldPoint.SCORARE_OPUS, slow_vel);
 
         // asteptam primul tip din partea aliatului
         sleep(4500);
 
         // tragem polenul nostru
-        shooter.spinUp();
-        sleep(1500);
-        shooter.stop_shooter();
+        executeShootingCycle();
 
         // luam polenul din floarea opusa
-        intake.turnOn();
-        extractor.turnOn();
-        Actions.runBlocking(
-                drive.actionBuilder(drive.pose)
-                        .strafeToLinearHeading(FieldPoint.FLOWER_OPUS.toTeamPose(isTeamRed).position, FieldPoint.FLOWER_OPUS.toTeamPose(isTeamRed).heading.toDouble())
-                        .build()
-        );
-
-        sleep(1000);
-        intake.turnOff();
+        extractFlowerPollen(FieldPoint.FLOWER_OPUS);
 
         // ne ducem inapoi in pozitia de tras
-        Actions.runBlocking(
-                drive.actionBuilder(drive.pose)
-                        .strafeToLinearHeading(FieldPoint.SCORARE_OPUS.toTeamPose(isTeamRed).position, FieldPoint.SCORARE_OPUS.toTeamPose(isTeamRed).heading.toDouble())
-                        .build()
-        );
-
-        extractor.turnOff();
-
-        // folosim shooterul
-        shooter.spinUp();
-        sleep(1500);
-        shooter.stop_shooter();
+        moveTo(FieldPoint.SCORARE_OPUS, slow_vel);
+        executeShootingCycle();
 
         // parcam la pozitia de parcare si lasam aliatul sa continue si tipul 3
-        Actions.runBlocking(
-                drive.actionBuilder(drive.pose)
-                        .splineTo(parkPoint.toTeamPose(isTeamRed).position, parkPoint.toTeamPose(isTeamRed).heading.toDouble())
-                        .build()
-        );
+        park();
     }
 }

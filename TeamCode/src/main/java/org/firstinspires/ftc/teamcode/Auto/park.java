@@ -20,6 +20,7 @@ public class park extends BaseAuto {
         chooseParkingPose();
 
         drive = new PinpointDrive(hardwareMap, startPoint.toTeamPose(isTeamRed), true);
+        rampa.turnOff();
 
     }
 
@@ -27,11 +28,8 @@ public class park extends BaseAuto {
     protected void onRun(){
 
         // doar parcam
-        Actions.runBlocking(
-                drive.actionBuilder(drive.pose)
-                        .strafeToLinearHeading(parkPoint.toTeamPose(isTeamRed).position, parkPoint.toTeamPose(isTeamRed).heading.toDouble())
-                        .build()
-        );
+        park();
+        stopAll();
 
     }
 }

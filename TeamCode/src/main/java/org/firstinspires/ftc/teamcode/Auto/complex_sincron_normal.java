@@ -27,71 +27,32 @@ public class complex_sincron_normal extends BaseAuto {
     protected void onRun(){
 
         // primul tip
-        Actions.runBlocking(
-                drive.actionBuilder(drive.pose)
-                        // ne ducem la pozitia de tras
-                        .strafeToLinearHeading(FieldPoint.SCORARE_NORMAL.toTeamPose(isTeamRed).position, FieldPoint.SCORARE_NORMAL.toTeamPose(isTeamRed).heading.toDouble())
-                        .build()
-        );
-        // folosim shooterul
-        shooter.spinUp();
-        sleep(1500);
-        shooter.stop_shooter();
+        moveTo(FieldPoint.SCORARE_NORMAL, slow_vel);
+        executeShootingCycle();
 
         // luam polenul din primul flower
-        extractor.turnOn();
-        intake.turnOn();
-        Actions.runBlocking(
-                drive.actionBuilder(drive.pose)
-                        .splineTo(FieldPoint.FLOWER_NORMAL.toTeamPose(isTeamRed).position, FieldPoint.FLOWER_NORMAL.toTeamPose(isTeamRed).heading.toDouble())
-                        .build()
-        );
-        sleep(1000);
-        intake.turnOff();
+        extractFlowerPollen(FieldPoint.FLOWER_NORMAL);
 
         // ne ducem la pozitia de tras
-        Actions.runBlocking(
-                drive.actionBuilder(drive.pose)
-                        .strafeToLinearHeading(FieldPoint.SCORARE_NORMAL.toTeamPose(isTeamRed).position, FieldPoint.SCORARE_NORMAL.toTeamPose(isTeamRed).heading.toDouble())
-                        .build()
-        );
-        extractor.turnOff();
+        moveTo(FieldPoint.SCORARE_NORMAL, slow_vel);
+        rampa.turnOff();
 
         // asteptam estimativ cand credem ca e gata aliatul cu tipul opus
         sleep(12000);
 
-        // folosim shooterul
-        shooter.spinUp();
-        sleep(1500);
-        shooter.stop_shooter();
+        // scoram
+        executeShootingCycle();
 
         // luam polenul din gradina
-        intake.turnOn();
-        Actions.runBlocking(
-                drive.actionBuilder(drive.pose)
-                        .strafeToLinearHeading(FieldPoint.GRADINA.toTeamPose(isTeamRed).position, FieldPoint.GRADINA.toTeamPose(isTeamRed).heading.toDouble())
-                        .build()
-        );
-        sleep(500);
-        intake.turnOff();
+        extractGardenPollen();
 
-        // ne ducem inapoi la pozitia de scorare
-        Actions.runBlocking(
-                drive.actionBuilder(drive.pose)
-                        .strafeToLinearHeading(FieldPoint.SCORARE_NORMAL.toTeamPose(isTeamRed).position, FieldPoint.SCORARE_NORMAL.toTeamPose(isTeamRed).heading.toDouble())
-                        .build()
-        );
-
-        // folosim shooterul
-        shooter.spinUp();
-        sleep(1500);
-        shooter.stop_shooter();
+        // scoram din nou
+        moveTo(FieldPoint.SCORARE_NORMAL, slow_vel);
+        executeShootingCycle();
 
         // parcam la pozitia de parcare
-        Actions.runBlocking(
-                drive.actionBuilder(drive.pose)
-                        .splineTo(parkPoint.toTeamPose(isTeamRed).position, parkPoint.toTeamPose(isTeamRed).heading.toDouble())
-                        .build()
-        );
+        park();
+        stopAll();
+
     }
 }
