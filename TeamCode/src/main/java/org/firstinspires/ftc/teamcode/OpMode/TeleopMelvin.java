@@ -22,7 +22,9 @@ public class TeleopMelvin extends LinearOpMode {
     private IntakeSensor intakeSensor;
 
     private boolean rampaOn = false;
-    private boolean shooterSpinning = false;
+
+    enum State {ALIMENTARE, SCORARE};
+    State currentState = State.ALIMENTARE;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -34,8 +36,6 @@ public class TeleopMelvin extends LinearOpMode {
 
         Edge rampaEdge = new Edge();
         Edge shooterEdge = new Edge();
-
-        boolean isTransferActive = false;
 
         rampa.turnOff();
 
@@ -63,9 +63,10 @@ public class TeleopMelvin extends LinearOpMode {
             // --------------- SHOOTER ---------
             if (shooterEdge.rising(gamepad1.left_bumper)) {
                 // dam toggle la shooter
-                shooterSpinning = !shooterSpinning;
+                if(currentState == State.ALIMENTARE) currentState = State.SCORARE;
+                else if (currentState == State.SCORARE) currentState = State.ALIMENTARE;
 
-                if (shooterSpinning){
+                if (currentState == State.SCORARE){
                     shooter.spinUp();
                 }
                 else{
@@ -74,24 +75,38 @@ public class TeleopMelvin extends LinearOpMode {
             }
 
             // --------------- INTAKE & TRANSFER ---------
-            intake.setDirection(gamepad1.right_trigger - gamepad1.left_trigger);
-            if(!intakeSensor.ballDetected() && gamepad1.right_trigger + gamepad1.left_trigger > 0.05){
-                // pornim transferul NUMAI daca nu avem bila pe ultima pozitie
-                shooter.setTransferPower(gamepad1.right_trigger - gamepad1.left_trigger);
-                isTransferActive =  true;
+            double triggerCmd = gamepad1.right_trigger - gamepad1.left_trigger;
+            if(triggerCmd > 0.05) { // threshold
+                switch (currentState) {
+                    case ALIMENTARE:
+                        intake.setDirection(triggerCmd);
+                        if(intakeSensor.ballDetected()){
+                            // transfer invalid
+                            shooter.turnTransferOff();
+                        }
+                        else{
+                            // transfer valid
+                            shooter.setTransferPower(triggerCmd);
+                        }
+                        break;
+                    case SCORARE:
+                        if(triggerCmd>0){
+                            intake.turnOn();
+                            shooter.turnTransferOn();
+                        }
+                        else{
+                            // reverse
+                            intake.setDirection(triggerCmd);
+                            shooter.setTransferPower(triggerCmd);
+                        }
+
+                        break;
+                }
             }
-            else if(intakeSensor.ballDetected()) isTransferActive = false; // transferul nu trebuie sa fie pornit
-
-            // --------------- ALIMENTARE SHOOTER ---------
-            if (gamepad1.right_bumper) {
-                intake.turnOn();
-                shooter.turnTransferOn();
-                isTransferActive = true;
+            else{
+                intake.turnOff();
+                shooter.turnTransferOff();
             }
-
-
-            if(!isTransferActive) shooter.turnTransferOff(); // ne asiguram ca oprim transferul daca nu are de ce sa fie activat
-
         }
 
         // Oprire
