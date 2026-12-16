@@ -24,6 +24,7 @@ import java.util.List;
 public abstract class BaseAuto extends LinearOpMode {
 
     private final int FIRST_SHOOTING_TIME = 850;
+    private final int MAX_INBETWEEN_BALL_DELAY = 450;
     private final int GARDEN_EXTRACT_TIME = 1000;
     private final int FLOWER_EXTRACT_TIME = 2000;
     public final int ALLIANCE_ROBOT_FIRST_TIP_DELAY = 5000;
@@ -77,15 +78,29 @@ public abstract class BaseAuto extends LinearOpMode {
     protected void executeShootingCycle(){
         // pregatim shooterul & asteptam
         shooter.spinUp();
-        while(!shooter.at_speed() && opModeIsActive() && !isStopRequested()){}
+        ///while(!shooter.at_speed() && opModeIsActive() && !isStopRequested()){}
 
         // pornim transferul pt a trage
         shooter.turnTransferOn();
         intake.turnOn();
 
+        /**
         // asteptam si ne asiguram ca a iesit tot polenul
         sleep(FIRST_SHOOTING_TIME);
-        while(intakeSensor.ballDetected() && opModeIsActive() && !isStopRequested()){}
+
+        // pt fiecare data cand nu mai detectam o bila la senzor, pornim un timer
+        // daca timerul ala trece de un threshold,
+        // inseamna ca nu mai avem nicio bila in asteptare care inca nu a ajuns la shooter
+        // asadar oprim shooterul si iesim din functie
+        ElapsedTime inBetweenBallTimer = new ElapsedTime();
+        while(inBetweenBallTimer.milliseconds() < MAX_INBETWEEN_BALL_DELAY &&  opModeIsActive() && !isStopRequested()){
+            while(intakeSensor.ballDetected() && opModeIsActive() && !isStopRequested()){inBetweenBallTimer.reset();}
+        }
+        **/
+
+        intake.turnReverse();
+        sleep(1000);
+        intake.turnOff();
 
         // ne intoarcem la normal
         shooter.stop_shooter();

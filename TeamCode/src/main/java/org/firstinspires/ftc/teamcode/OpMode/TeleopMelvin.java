@@ -76,7 +76,7 @@ public class TeleopMelvin extends LinearOpMode {
 
             // --------------- INTAKE & TRANSFER ---------
             double triggerCmd = gamepad1.right_trigger - gamepad1.left_trigger;
-            if(triggerCmd > 0.05) { // threshold
+            if(Math.abs(triggerCmd) > 0.05) { // threshold
                 switch (currentState) {
                     case ALIMENTARE:
                         intake.setDirection(triggerCmd);
@@ -107,6 +107,9 @@ public class TeleopMelvin extends LinearOpMode {
                 intake.turnOff();
                 shooter.turnTransferOff();
             }
+
+            telemetry.addData("State: ", currentState);
+            telemetry.update();
         }
 
         // Oprire
