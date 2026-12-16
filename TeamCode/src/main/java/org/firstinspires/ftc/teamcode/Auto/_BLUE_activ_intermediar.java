@@ -4,7 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.PinpointDrive;
 
-@Autonomous(name = "activ_intermediar")
+@Autonomous(name = "_BLUE_activ_intermediar")
 public class _BLUE_activ_intermediar extends BaseAuto {
 
     @Override
