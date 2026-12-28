@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.PinpointDrive;
 
-@Autonomous(name = "autoTest")
+@Autonomous(name = "autoTest", group = "auto")
 public class autoTest extends BaseAuto {
 
     @Override

@@ -4,7 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.PinpointDrive;
 
-@Autonomous(name = "complex_activ")
+@Autonomous(name = "complex_activ", group = "auto")
 public class complex_activ extends BaseAuto {
 
     @Override

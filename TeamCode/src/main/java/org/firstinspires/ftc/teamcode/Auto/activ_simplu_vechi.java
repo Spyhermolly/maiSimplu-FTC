@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.PinpointDrive;
 
-@Autonomous(name = "activ_simplu_vechi")
+@Autonomous(name = "activ_simplu_vechi", group = "auto")
 public class activ_simplu_vechi extends BaseAuto {
 
     @Override
@@ -108,11 +108,7 @@ public class activ_simplu_vechi extends BaseAuto {
         );
 
         // Oprire
-        rampa.turnOff();
-        shooter.turnTransferOff();
-        shooter.stop_shooter();
-        intake.turnOff();
-        drive.setDrivePowers(new PoseVelocity2d(new Vector2d(0.0, 0.0), 0.0));
+        stopAll();
 
     }
 }

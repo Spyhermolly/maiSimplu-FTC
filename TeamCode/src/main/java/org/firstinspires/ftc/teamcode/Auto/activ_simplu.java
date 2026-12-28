@@ -13,7 +13,7 @@ import org.firstinspires.ftc.teamcode.PinpointDrive;
 
 import java.util.Arrays;
 
-@Autonomous(name = "activ_simplu")
+@Autonomous(name = "activ_simplu", group = "auto")
 public class activ_simplu extends BaseAuto {
 
     @Override
