@@ -62,34 +62,30 @@ public class MecanumDrive {
 
         public double TimpPlus = 0.0;
 
-        public double inPerTick = 1; // 0.988876524195 // ramane asa!!!
-        public double lateralInPerTick = 0.6572008629595705;
-        public double trackWidthTicks = 11.005903558594259;
-        // TRACK WIDTH 11.005903558594259
-        // y parl 0.28243250376780277
-        // x pos -0.65622148897484846
+        public double inPerTick = 1;
+        public double lateralInPerTick = 0.6150849929756779;
+        public double trackWidthTicks = 10.849869898041517;
 
-        public double kS = 1.1408051227084473; // TODO: DE LUAT
-        public double kV = 0.12880533239634295; //
-        public double kA = 0; // TODO: DE LUAT
+        public double kS = 1.7374928074803115;  //1.30698302212208
+        public double kV = 0.12399100416418654; // 0.13623741273424456
+        public double kA = 0.0000026;
 
         // path profile parameters (in inches)
-        public double maxWheelVel = 110; // ramane asa
-        public double minProfileAccel = -70; // ramane asa
-        public double maxProfileAccel = 80; // ramane asa
+        public double maxWheelVel = 160;
+        public double minProfileAccel = -120;
+        public double maxProfileAccel = 80;
 
-        public double maxAngVel = Math.PI; // shared with path //
-        public double maxAngAccel = Math.PI; //
-
+        public double maxAngVel = Math.PI; // shared with path
+        public double maxAngAccel = Math.PI;
 
         // path controller gains
-        public double axialGain = 0; // TODO: DE LUAT
-        public double lateralGain = 0; // 10 // TODO: DE LUAT
-        public double headingGain = 0; // shared with turn  // 10 // TODO: DE LUAT
+        public double axialGain = 2;
+        public double lateralGain = 3; // 10
+        public double headingGain = 2; // shared with turn  // 10
 
-        public double axialVelGain = 0; // TODO: DE LUAT
-        public double lateralVelGain = 0; // TODO: DE LUAT
-        public double headingVelGain = 0; // shared with turn // TODO: DE LUAT
+        public double axialVelGain = 1.7;
+        public double lateralVelGain = 2;
+        public double headingVelGain = 2; // shared with turn
     }
 
     public static Params PARAMS = new Params();
