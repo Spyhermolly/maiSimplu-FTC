@@ -7,22 +7,24 @@ public class Rampa {
 
     Servo rampa_servo;
 
-    double activat = 1.00;
-    double ridicat = 0.50;
+    boolean activat = false;
+
+    double jos = 1.00;
+    double sus = 0.50;
 
     public Rampa(HardwareMap hw){
         rampa_servo = hw.get(Servo.class, "floare");
-        rampa_servo.setPosition(ridicat);
+        rampa_servo.setPosition(sus);
     }
 
-    public void turnOn(){
-        rampa_servo.setPosition(activat);
-    }
+    public void turnOn(){rampa_servo.setPosition(jos);}
     public void turnOff(){
-        rampa_servo.setPosition(ridicat);
+        rampa_servo.setPosition(jos);
     }
     public void setPosition(double pos){
         rampa_servo.setPosition(pos);
     }
+    public void toggle(){if (activat) turnOff(); else turnOff(); }
+
 
 }

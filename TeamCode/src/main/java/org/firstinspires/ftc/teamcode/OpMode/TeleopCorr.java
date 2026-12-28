@@ -11,7 +11,7 @@ import org.firstinspires.ftc.teamcode.systems.Rampa;
 import org.firstinspires.ftc.teamcode.systems.Intake;
 
 @TeleOp(name = "Teleop", group = "teleop")
-public class Teleop extends LinearOpMode {
+public class TeleopCorr extends LinearOpMode {
 
     private Intake intake;
     private Rampa rampa;

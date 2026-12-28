@@ -4,40 +4,64 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.hardware.Servo;
 
 public class Shooter {
 
-    public double TARGET_VEL = 1500; // TODO DE LUAT
-    public double MIN_VEL = 1400; // TODO DE LUAT
-
-    public double TRANSFER_RUNNING_POWER = 1;
-
-    private DcMotorEx motor_shooter;
+    private DcMotorEx motor_fly;
     private DcMotor   motor_transfer;
+    private Servo     blocator;
 
-    private static final PIDFCoefficients PIDF =
-            new PIDFCoefficients(450, 0, 1, 11); // TODO DE LUAT
+    private double TRANSFER_RUNNING_POWER = 1;
 
-    public Shooter(HardwareMap hw){
-        motor_shooter = hw.get(DcMotorEx.class, "shooter");
-        motor_shooter.setDirection(DcMotor.Direction.FORWARD);
-        motor_shooter.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        motor_shooter.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+    public static double TARGET_VEL = 2150;
+    public static double TOL = 40;
+
+    public static double kP = 0.00045, kI = 0.0, kD = 0.0;
+    public static double kS = 0.01, kV = 0.000479, kA = 0.0;
+    public static double ALPHA = 0.3 , SLEW = 10.0, MAX_I = 0.2, MAX_PWR = 1.0;
+
+    public double block = 0.8, unblock = 1.0;
+    private boolean running = false;
+    public double P = 380;
+    public double I = 0;
+    public double F = 17;
+    public double D = 4.3;
+
+    public Shooter(HardwareMap hw) {
+        motor_fly = hw.get(DcMotorEx.class,"shooter1");
+        motor_fly.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        motor_fly.setVelocityPIDFCoefficients(P,I,D,F);
 
         motor_transfer = hw.get(DcMotor.class, "transfer");
         motor_transfer.setDirection(DcMotor.Direction.FORWARD);
         motor_transfer.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         motor_transfer.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
+        blocator = hw.get(Servo.class, "blocator");
     }
 
-    public boolean at_speedTo(double speed) {return motor_shooter.getVelocity() >= speed;}
-    public boolean at_speed() {return motor_shooter.getVelocity() >= MIN_VEL;}
-    public void spinUp(){motor_shooter.setVelocity(TARGET_VEL);}
-    public void spinTo(double vel) {motor_shooter.setVelocity(vel);}
-    public void stop_shooter(){motor_shooter.setVelocity(0);}
+    public void stop_all(){
+        stop_shooter();
+        stop_transfer();
+        blocat();
+    }
 
-    public void turnTransferReverse(){motor_transfer.setPower(-TRANSFER_RUNNING_POWER);}
-    public void turnTransferOn(){motor_transfer.setPower(TRANSFER_RUNNING_POWER);}
-    public void turnTransferOff(){motor_transfer.setPower(0);}
+    // FLYWHEEL
+    public void stop_shooter(){ motor_fly.setVelocity(0);}
+    public void spinUp(){motor_fly.setVelocity(TARGET_VEL);}
+    public void setVel(double vel){ motor_fly.setVelocity(vel);}
+    public boolean atSpeed(){return motor_fly.getVelocity() >= TARGET_VEL-TOL;}
+    public double getRPM() {return motor_fly.getVelocity();}
+
+    // TRANSFER
+    public void reverse_transfer(){motor_transfer.setPower(-TRANSFER_RUNNING_POWER);}
+    public void power_transfer(){motor_transfer.setPower(TRANSFER_RUNNING_POWER);}
+    public void stop_transfer(){motor_transfer.setPower(0);}
     public void setTransferPower(double power){motor_transfer.setPower(power);}
+
+    //BLOCATOR
+    public void blocat()   { blocator.setPosition(block); }
+    public void deblocat() { blocator.setPosition(unblock); }
+
 }

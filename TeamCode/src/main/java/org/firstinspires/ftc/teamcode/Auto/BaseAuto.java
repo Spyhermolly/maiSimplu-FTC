@@ -81,7 +81,7 @@ public abstract class BaseAuto extends LinearOpMode {
         ///while(!shooter.at_speed() && opModeIsActive() && !isStopRequested()){}
 
         // pornim transferul pt a trage
-        shooter.turnTransferOn();
+        shooter.power_transfer();
         intake.turnOn();
 
         /**
@@ -104,13 +104,13 @@ public abstract class BaseAuto extends LinearOpMode {
 
         // ne intoarcem la normal
         shooter.stop_shooter();
-        shooter.turnTransferOff();
+        shooter.stop_transfer();
         intake.turnOff();
     }
 
     protected void executeNewFeedingCycle(int waiting_time){
         // pornim intake-ul & transferul(mai intai asigurandu-ne) prima data
-        if(!intakeSensor.ballDetected()) shooter.turnTransferOn();
+        if(!intakeSensor.ballDetected()) shooter.power_transfer();
         intake.turnOn();
 
         // asteptam prima bila sa ajunga in ultima pozitie, cu un timer pt siguranta daca nu mai ajungem niciodata la conditie
@@ -118,7 +118,7 @@ public abstract class BaseAuto extends LinearOpMode {
         while(!intakeSensor.ballDetected() && transferActiveTimer.milliseconds() < 2000 && opModeIsActive() && !isStopRequested());
 
         // oprim transferul
-        shooter.turnTransferOff();
+        shooter.stop_transfer();
 
         // asteptam restul timpului pt a colecta restul bilelor
         sleep(waiting_time);
@@ -133,7 +133,7 @@ public abstract class BaseAuto extends LinearOpMode {
         Thread feederThread = new Thread(() -> {
             try {
                 // pornim intake-ul & transferul(mai intai asigurandu-ne) prima data
-                if (!intakeSensor.ballDetected()) shooter.turnTransferOn();
+                if (!intakeSensor.ballDetected()) shooter.power_transfer();
                 intake.turnOn();
 
                 // asteptam prima bila sa ajunga in ultima pozitie, cu un timer pt siguranta daca nu mai ajungem niciodata la conditie
@@ -141,7 +141,7 @@ public abstract class BaseAuto extends LinearOpMode {
                 while (!intakeSensor.ballDetected() && transferActiveTimer.milliseconds() < MAX_GARDEN_TRANSFER_RUNTIME && opModeIsActive() && !isStopRequested()){}
 
                 // oprim transferul
-                shooter.turnTransferOff();
+                shooter.stop_transfer();
 
                 // asteptam restul timpului pt a colecta restul bilelor
                 Thread.sleep(GARDEN_EXTRACT_TIME);
@@ -153,7 +153,7 @@ public abstract class BaseAuto extends LinearOpMode {
                 // oprim intake-ul ramas
                 intake.turnOff();
 
-                shooter.turnTransferOff();
+                shooter.stop_transfer();
 
             }
         });
@@ -175,7 +175,7 @@ public abstract class BaseAuto extends LinearOpMode {
         Thread feederThread = new Thread(() -> {
             try {
                 // pornim intake-ul & transferul(mai intai asigurandu-ne) prima data
-                if(!intakeSensor.ballDetected()) shooter.turnTransferOn();
+                if(!intakeSensor.ballDetected()) shooter.power_transfer();
                 intake.turnOn();
 
                 // asteptam prima bila sa ajunga in ultima pozitie, cu un timer pt siguranta daca nu mai ajungem niciodata la conditie
@@ -183,7 +183,7 @@ public abstract class BaseAuto extends LinearOpMode {
                 while(!intakeSensor.ballDetected() && transferActiveTimer.milliseconds() < MAX_FLOWER_TRANSFER_RUNTIME && opModeIsActive() && !isStopRequested());
 
                 // oprim transferul
-                shooter.turnTransferOff();
+                shooter.stop_transfer();
 
                 // asteptam restul timpului pt a colecta restul bilelor
                 Thread.sleep(FLOWER_EXTRACT_TIME);
@@ -193,7 +193,7 @@ public abstract class BaseAuto extends LinearOpMode {
                 // oprim intake-ul ramas
                 intake.turnOff();
 
-                shooter.turnTransferOff();
+                shooter.stop_transfer();
             }
         });
 
@@ -226,7 +226,7 @@ public abstract class BaseAuto extends LinearOpMode {
 
     protected void stopAll(){
         rampa.turnOff();
-        shooter.turnTransferOff();
+        shooter.stop_transfer();
         shooter.stop_shooter();
         intake.turnOff();
         drive.setDrivePowers(new PoseVelocity2d(new Vector2d(0.0, 0.0), 0.0));
